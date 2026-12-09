@@ -1,3 +1,6 @@
+**Version 4.0.13 (in development)**
+- The Mosquitto broker is no longer required to install the add-on: MQTT is optional
+
 **Version 4.0.12 (in development)**
 - Fix #223: on a phone the schedule list could stay black for about 30 seconds after opening (iOS)
 

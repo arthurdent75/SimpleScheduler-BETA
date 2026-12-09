@@ -1,4 +1,4 @@
-version: "4.0.12"
+version: "4.0.13"
 name: Simple Scheduler (BETA)
 description: Simple timer on weekly base
 slug: simplescheduler
@@ -14,9 +14,9 @@ panel_admin: false
 panel_title: Scheduler
 panel_icon: mdi:calendar-clock
 services:
-  - mqtt:need 
+  - mqtt:want
 map:
-  - app_config:rw
+  - addon_config:rw
   - share:rw
 options: {}
 schema:

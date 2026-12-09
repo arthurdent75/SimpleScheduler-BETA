@@ -1,3 +1,33 @@
+<!-- BETA-DISCLAIMER-START -->
+# ⚠️ This is the BETA version
+
+This repository contains **test versions** of SimpleScheduler. They may contain bugs: for everyday use, install the [official version](https://github.com/arthurdent75/SimpleScheduler).
+
+### Install the beta
+[<img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg">](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Farthurdent75%2FSimpleScheduler-BETA) \
+[<img src="https://my.home-assistant.io/badges/supervisor_addon.svg">](https://my.home-assistant.io/redirect/supervisor_addon/?addon=513945a4_simplescheduler) \
+Or add the repository by hand: `https://github.com/arthurdent75/SimpleScheduler-BETA`\
+*Settings > Add-ons > ADD-ON STORE (bottom right) > three dots (top right) > Repositories*\
+Click *Check for updates* and you will find "Simple Scheduler (BETA)" in the list.
+
+[Here](https://htmlpreview.github.io/?https://github.com/arthurdent75/SimpleScheduler-BETA/blob/main/demo/index.html) you can find the demo of the beta.
+
+### Your schedulers are not copied automatically
+Home Assistant keeps the data of each add-on in its own folder, named after the repository it was installed from. The beta and the official version therefore have **two separate folders**, and the beta starts with no schedulers:
+
+| Add-on | Data folder |
+|---|---|
+| SimpleScheduler (official) | `/addon_configs/00185a40_simplescheduler` |
+| SimpleScheduler (BETA) | `/addon_configs/513945a4_simplescheduler` |
+
+To test the beta with your real schedulers, copy the files from the official folder to the beta folder (for example with the *Samba share* or *Studio Code Server* add-on), then restart the beta.\
+When you go back to the official version, do the opposite: copy the files from the beta folder to the official one, if you want to keep the changes you made.
+
+### Don't run both versions at the same time
+They would both execute the same events. While you use the beta, uninstall the official version, or at least stop it and turn off *Start on boot* and *Show in sidebar*.
+
+---
+<!-- BETA-DISCLAIMER-END -->
 # SimpleScheduler 4
 
 A Home Assistant add-on to schedule switches, lights and other entities on a weekly basis, in a visual way and without coding.\
@@ -5,8 +35,15 @@ You keep all the schedules in one place and add or change them in a few clicks, 
 
 <img width="974" height="895" alt="image" src="https://github.com/user-attachments/assets/df05c07d-a485-4623-b07f-ab9044c706ce" />
 
+<img width="1684" height="933" alt="image" src="https://github.com/user-attachments/assets/f88ac52c-4476-4ba7-a1a5-a74d39da3c58" />
+
+<img width="689" height="639" alt="image" src="https://github.com/user-attachments/assets/28f13622-334b-4035-ac4d-e833154f780b" />
+
+<img width="468" height="400" alt="image" src="https://github.com/user-attachments/assets/130df8d3-b846-4598-a104-835945f8f184" />
+
+
 ### Demo
-[Here](https://htmlpreview.github.io/?https://github.com/arthurdent75/SimpleScheduler-BETA/blob/main/demo/index.html) you can find a working simulation with the most common scenarios:
+[Here](https://htmlpreview.github.io/?https://github.com/arthurdent75/SimpleScheduler/blob/master/demo/index.html) you can find a working simulation with the most common scenarios
 
 
 ### Installation
