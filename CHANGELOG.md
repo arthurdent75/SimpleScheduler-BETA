@@ -1,3 +1,16 @@
+**Version 4.0.12 (in development)**
+- Fix #223: on a phone the schedule list could stay black for about 30 seconds after opening (iOS)
+
+**Version 4.0.11 (in development)**
+- Fix #221 (second issue)
+
+**Version 4.0.10 (in development)**
+- Fix #222 
+
+**Version 4.0.9 (in development)**
+- Fix #220
+- Fix #221
+
 **Version 4.0.6 (in development)**
 - Calendar: vertical zoom. It opens with the whole day on the screen; drag the hour column up or down, use Ctrl + wheel or the zoom buttons on a computer, pinch with two fingers on a phone
 - Calendar: long periods become thin bars only when a day is too crowded to show them; a day with few events shows them as normal blocks
