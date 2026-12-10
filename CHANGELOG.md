@@ -1,3 +1,6 @@
+**Version 4.0.14 (in development)**
+- Fix #223 (second attempt): on a phone the schedule list has its own layer, so iOS repaints it
+
 **Version 4.0.13 (in development)**
 - The Mosquitto broker is no longer required to install the add-on: MQTT is optional
 
