@@ -110,10 +110,22 @@ A recurring scheduler is a single line: `every 60 from 06:00 to 20:00 pulse 10 d
 This is useful if you want to change only one event in a sequence or copy (all or just a part of)  the events to another scheduler.
 
 ### Conditions
-Every scheduler can have a condition, a template checked at the time of each event.
-If the field is empty, the events always run.\
-Each event runs when the condition is true (the usual case) or, if you choose so, when it is false: this way you can have different times depending on the condition.\
-The template **must render True or False**, so convert the states to booleans. A few examples:
+Every scheduler can have a condition, checked at the time of each event.
+Turn on the switch in the **Condition** box to use one; when it is off the events always run.\
+Each event runs when the condition is true (the usual case) or, if you choose so, when it is false: this way you can have different times depending on the condition.
+
+The condition can be written in two ways, **Visual** and **Template**. They are independent: the scheduler uses the one selected, the other one keeps what you wrote in it. Turning the condition off keeps both; events set to run only when the condition is false never run while it is off, and the editor warns you.
+
+**Visual** is for the most common cases: a list of rules, each one an entity, a comparison and a value, for example *Outside temperature < 18 °C* or *Front door is Closed*. Choose whether **all** the rules or **any** of them must be true.
+- Numbers (sensors with a unit, `input_number`, `number`, `counter`, people in a `zone`): `=` `≠` `>` `≥` `<` `≤`
+- States (on/off, `sun`, `person`, `input_select`, `climate`, `cover`, `lock`, `alarm_control_panel`, `media_player`, `weather`, …): *is* / *is not*, with the values the entity can take. Binary sensors show what on and off mean (Open/Closed, Detected/Clear, …)
+- Any other entity: *is* / *is not* and a text
+- Dates and times, buttons, scenes and events are not offered
+- Every list also has `unavailable` and `unknown`. An entity that is unavailable or unknown makes the other rules false, also the *is not* ones
+
+**Generate template** writes the rules in the Template field, where you can go on from there: the two stay independent.
+
+**Template** is any Home Assistant template, for calculations, attributes, comparisons between entities or anything Visual can't do. The template **must render True or False**, so convert the states to booleans. A few examples:
 ```
 {{ states('switch.my_switch') | bool }}
 {{ not states('light.my_light') | bool }}
@@ -122,7 +134,7 @@ The template **must render True or False**, so convert the states to booleans. A
 {{ is_state('person.my_kid', 'not_home') }}
 ```
 A template with an error is treated as false and the error is written in the log.\
-Use the **Test condition** button in the editor to check it before saving.
+Use the **Test condition** button in the editor to check the condition before saving.
 
 ### Force the state
 An event can **force its state until the next event** of the same scheduler: tick *Force this state until the next event* when you add it (a lock icon marks it).\

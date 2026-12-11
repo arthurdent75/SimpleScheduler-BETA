@@ -1,3 +1,10 @@
+**Version 4.1.0 (in development)**
+- Condition: a switch turns it on and off, so the box stays closed when a scheduler has none. Turning it off keeps what you wrote
+- Condition: new **Visual** editor for the most common cases: rules on the state of entities (entity, comparison, value), all or any of them true. Numbers, on/off with the meaning of the binary sensors (Open/Closed, Detected/Clear, …), the states of sun, people, selects, climates, covers, locks, alarms, media players, weather and more
+- Condition: Visual and Template are independent, the scheduler uses the one selected; **Generate template** copies the rules in the Template field
+- An entity that is unavailable or unknown makes the visual rules false (also "is not"), unless the rule asks for that state
+- Condition: with the condition off, the editor warns when some events are set to run only when it is false (they never run)
+
 **Version 4.0.14 (in development)**
 - Fix #223 (second attempt): on a phone the schedule list has its own layer, so iOS repaints it
 

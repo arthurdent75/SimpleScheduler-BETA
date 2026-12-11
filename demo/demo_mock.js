@@ -68,6 +68,35 @@
     return entries;
   }
 
+  /* rules of the visual condition editor (normalize_condition_rules): incomplete ones fail when strict, else are dropped */
+  const COND_OPS = ['eq','ne','gt','ge','lt','le'], COND_MISSING = ['unavailable','unknown'];
+  const condNumber = n => String(n);
+  function normalizeConditionRules(raw, strict){
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const rules = [];
+    (Array.isArray(src.rules) ? src.rules : []).forEach((item, i) => {
+      const n = i + 1;
+      try {
+        if (!item || typeof item !== 'object') fail('Condition, rule ' + n + ': invalid rule');
+        const entity = String(item.entity || '').trim().toLowerCase();
+        if (!/^[a-z_]+\.[a-z0-9_]+$/.test(entity)) fail('Condition, rule ' + n + ': choose an entity');
+        const kind = item.kind === 'number' ? 'number' : 'state';
+        const op = COND_OPS.includes(item.op) ? item.op : 'eq';
+        let value = String(item.value === undefined || item.value === null ? '' : item.value).trim().split(/\s+/).join(' ').slice(0, 255);
+        if (value === '') fail('Condition, rule ' + n + ': enter a value');
+        if (COND_MISSING.includes(value) || kind === 'state'){
+          if (op !== 'eq' && op !== 'ne') fail('Condition, rule ' + n + ": '" + value + "' can only be compared with = or ≠");
+        } else {
+          const figure = Number(value.replace(',', '.'));
+          if (!Number.isFinite(figure)) fail('Condition, rule ' + n + ": '" + value + "' is not a number");
+          value = condNumber(figure);
+        }
+        rules.push({ entity, op, value, kind });
+      } catch (err) { if (strict) throw err; }
+    });
+    return { match:src.match === 'any' ? 'any' : 'all', rules };
+  }
+
   function normalizeScheduler(raw){
     if (!raw || typeof raw !== 'object') fail('A scheduler must be a JSON object');
     const id = /^[0-9a-f]{32}$/.test(String(raw.id || '').toLowerCase()) ? String(raw.id).toLowerCase() : newId();
@@ -175,8 +204,19 @@
     const key = e => { const [k, v] = parseTime(e.time); return base[k] + v; };
     if (type !== 'recurring') entries.sort((a, b) => a.weekdays < b.weekdays ? -1 : a.weekdays > b.weekdays ? 1 : key(a) - key(b));
     const enabled = raw.enabled === undefined ? true : typeof raw.enabled === 'boolean' ? raw.enabled : isTrue(raw.enabled);
+    // condition: files written before 4.1 only have the template, in use when it is not empty
+    const condition = String(raw.condition || '').trim();
+    const conditionEnabled = 'condition_enabled' in raw ? raw.condition_enabled === true : !!condition;
+    const conditionMode = ['visual','template'].includes(raw.condition_mode) ? raw.condition_mode : condition ? 'template' : 'visual';
+    const inUse = conditionEnabled && conditionMode === 'visual';
+    const conditionRules = normalizeConditionRules(raw.condition_rules, inUse);
+    if (conditionEnabled){
+      if (inUse && !conditionRules.rules.length) fail('Condition: add at least one rule, or turn the condition off');
+      if (conditionMode === 'template' && !condition) fail('Condition: write the template, or turn the condition off');
+    }
     const scheduler = { version:APP_VERSION, id, name, type, enabled, entities,
-                        condition:String(raw.condition || '').trim(), retry:raw.retry !== false };
+                        condition_enabled:conditionEnabled, condition_mode:conditionMode, condition, condition_rules:conditionRules,
+                        retry:raw.retry !== false };
     if (rule){
       const firstOn = entries.find(e => e.action === 'on');
       rule.extra = firstOn ? JSON.parse(JSON.stringify(firstOn.extra)) : {};
@@ -218,8 +258,17 @@
     return o;
   }
 
+  const condEntities = DATA.condition_entities || [];
   function state(){
     S.schedulers = [...schedulers.values()];
+    // as ui_state: name, unit and device class of the entities used by visual conditions
+    const used = new Set(S.schedulers.flatMap(s => ((s.condition_rules || {}).rules || []).map(r => r.entity)));
+    S.condition_entities = {};
+    for (const e of condEntities) if (used.has(e.id)){
+      S.condition_entities[e.id] = { name:e.name };
+      if (e.unit) S.condition_entities[e.id].unit = e.unit;
+      if (e.device_class) S.condition_entities[e.id].device_class = e.device_class;
+    }
     return JSON.parse(JSON.stringify(S));
   }
   const bump = () => { S.version += 1; };
@@ -233,6 +282,11 @@
       const patterns = (S.options.excluded_entities || '').split('\n').filter(Boolean)
         .map(p => new RegExp('^' + p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$'));
       return DATA.entities.filter(e => !patterns.some(r => r.test(e.id)));
+    }
+    if (method === 'GET' && path === 'api/condition_entities'){
+      const patterns = (S.options.excluded_entities || '').split('\n').filter(Boolean)
+        .map(p => new RegExp('^' + p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$'));
+      return condEntities.filter(e => !patterns.some(r => r.test(e.id)));
     }
     if (method === 'GET' && path === 'api/notifiers') return DATA.notifiers;
     if (method === 'GET' && path === 'api/log') return { lines:logLines.slice(-2000) };
